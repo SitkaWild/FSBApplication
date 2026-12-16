@@ -279,10 +279,6 @@
       return;
     }
 
-    const body = buildText(d);
-    const subject = `Practicum Class Application – ${d.name}`;
-    window.location.href = `mailto:${RECIPIENT_EMAIL}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
-
     document.getElementById('success-msg').style.display = 'block';
     document.getElementById('success-msg').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
     btn.innerHTML = '✓ Submitted';

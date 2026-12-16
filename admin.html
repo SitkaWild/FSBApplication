@@ -178,6 +178,7 @@
     <div class="bulk-actions">
       <button class="bulk-btn" id="bulk-csv-btn" onclick="exportAllCSV()">Export CSV</button>
       <button class="bulk-btn" id="bulk-pdf-btn" onclick="exportAllPDF()">Export PDF</button>
+      <button class="bulk-btn danger" id="bulk-delsel-btn" onclick="deleteSelected()" disabled>Delete selected (0)</button>
       <button class="bulk-btn danger" id="bulk-clear-btn" onclick="clearApplicants()">Clear applicants</button>
     </div>
   </div>
@@ -187,6 +188,7 @@
     <table id="app-table" style="display:none;">
       <thead>
         <tr>
+          <th style="width:32px;"><input type="checkbox" id="sel-all" title="Select all in this view" onchange="toggleSelectAll(this.checked)" /></th>
           <th>Name</th>
           <th>Community</th>
           <th>Type</th>
@@ -320,6 +322,7 @@
           <button class="action-btn btn-approve" onclick="updateStatus('Approved')">✓ Approve &amp; Email</button>
           <button class="action-btn btn-deny" onclick="updateStatus('Denied')">✗ Deny &amp; Email</button>
           <button class="action-btn btn-pending" onclick="updateStatus('Pending')">◌ Mark Pending</button>
+          <button class="action-btn btn-deny" style="margin-left:auto;" onclick="deleteCurrentApplicant()">🗑 Delete applicant</button>
         </div>
       </div>
 
@@ -524,6 +527,7 @@
         ? '<span class="onboard-badge onboard-yes">✓ Complete</span>'
         : '<span class="onboard-badge onboard-no">Pending</span>';
       tr.innerHTML = `
+        <td onclick="event.stopPropagation()"><input type="checkbox" class="sel-box" data-id="${esc(app.id)}" ${selectedIds.has(String(app.id)) ? 'checked' : ''} onchange="toggleSelect('${esc(app.id)}', this.checked)" /></td>
         <td class="td-name">${esc(app.name)}</td>
         <td>${esc(app.community)}</td>
         <td style="font-size:13px;color:var(--ink-soft);">${esc(app.student_type)}</td>
@@ -534,6 +538,45 @@
       tr.onclick = () => openModal(app);
       tbody.appendChild(tr);
     });
+    updateSelectionUI();
+  }
+
+  // ───────── Selecting & deleting individual applicants ─────────
+  const selectedIds = new Set();
+  function toggleSelect(id, on) { on ? selectedIds.add(String(id)) : selectedIds.delete(String(id)); updateSelectionUI(); }
+  function toggleSelectAll(on) {
+    getFilteredApps().forEach(a => on ? selectedIds.add(String(a.id)) : selectedIds.delete(String(a.id)));
+    document.querySelectorAll('.sel-box').forEach(b => b.checked = on);
+    updateSelectionUI();
+  }
+  function updateSelectionUI() {
+    const visible = getFilteredApps();
+    const n = visible.filter(a => selectedIds.has(String(a.id))).length;
+    const btn = document.getElementById('bulk-delsel-btn');
+    btn.textContent = 'Delete selected (' + n + ')';
+    btn.disabled = n === 0;
+    const all = document.getElementById('sel-all');
+    all.checked = visible.length > 0 && n === visible.length;
+    all.indeterminate = n > 0 && n < visible.length;
+  }
+  async function deleteApps(ids, label) {
+    const { data, error } = await sb.from('applications').delete().in('id', ids).select('id');
+    if (error) { alert('Error deleting: ' + error.message); return false; }
+    if (!data || data.length === 0) { alert('Nothing was deleted. In Supabase, run: GRANT DELETE ON applications TO anon;'); return false; }
+    ids.forEach(i => selectedIds.delete(String(i)));
+    await loadApplications();
+    return true;
+  }
+  async function deleteSelected() {
+    const ids = getFilteredApps().filter(a => selectedIds.has(String(a.id))).map(a => a.id);
+    if (!ids.length) return;
+    if (!confirm('Delete ' + ids.length + ' selected applicant' + (ids.length === 1 ? '' : 's') + '? This permanently removes their application and onboarding data and cannot be undone.')) return;
+    await deleteApps(ids);
+  }
+  async function deleteCurrentApplicant() {
+    if (!currentApp) return;
+    if (!confirm('Delete ' + currentApp.name + "'s application? This permanently removes their application and onboarding data and cannot be undone.")) return;
+    if (await deleteApps([currentApp.id])) closeModal();
   }
 
   function openModal(app) {
