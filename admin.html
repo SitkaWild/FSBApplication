@@ -4,7 +4,7 @@
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 <title>Admin — Practicum Applications</title>
-<link href="https://fonts.googleapis.com/css2?family=Lora:wght@400;500;600&family=Source+Sans+3:wght@300;400;500;600&display=swap" rel="stylesheet" />
+<link href="https://fonts.googleapis.com/css2?family=Lora:wght@400;500;600&family=Source+Sans+3:wght@300;400;500;600&family=Dancing+Script:wght@600&display=swap" rel="stylesheet" />
 <style>
   *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
   :root {
@@ -128,6 +128,12 @@
   .bulk-btn.danger:hover { background: var(--denied-bg); }
   .bulk-btn:disabled { opacity: 0.4; cursor: not-allowed; }
 
+  .forms-block { margin-top: 1.25rem; border-top: 1px solid var(--border); padding-top: 1rem; }
+  .forms-block h3 { font-family: 'Lora', serif; font-size: 14px; font-weight: 600; color: var(--forest); margin: 1rem 0 0.5rem; }
+  .forms-rows { display: grid; grid-template-columns: 1fr 1fr; gap: 6px 1rem; font-size: 13px; }
+  .forms-rows .k { color: var(--ink-soft); font-size: 11px; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; display: block; }
+  .forms-rows .full { grid-column: 1 / -1; }
+  .print-row { display: flex; gap: 8px; flex-wrap: wrap; margin: 0.75rem 0 0.25rem; }
   .not-complete { text-align: center; padding: 2rem; color: var(--ink-soft); font-size: 14px; }
 
   @media (max-width: 600px) {
@@ -261,18 +267,28 @@
           </div>
           <div class="detail-grid" id="o-parent-perm-wrap" style="margin-top:1rem;display:none;">
             <div class="detail-item"><label>Parent permission — attend</label><p id="o-perm-attend"></p></div>
-            <div class="detail-item"><label>Parent permission — media release</label><p id="o-perm-media"></p></div>
+            <div class="detail-item" id="o-perm-media-wrap" style="display:none;"><label>Parent permission — media release (earlier version)</label><p id="o-perm-media"></p></div>
             <div class="detail-item"><label>Parent/guardian signature</label><p id="o-parent-sig-name"></p></div>
             <div class="detail-item"><label>Parent/guardian signed date</label><p id="o-parent-sig-date"></p></div>
           </div>
           <div class="detail-grid" id="o-adult-media-wrap" style="margin-top:1rem;display:none;">
-            <div class="detail-item"><label>Media release permission</label><p id="o-adult-media-perm"></p></div>
+            <div class="detail-item"><label>Media release permission (earlier version)</label><p id="o-adult-media-perm"></p></div>
             <div class="detail-item"><label>Signature</label><p id="o-adult-media-sig"></p></div>
             <div class="detail-item"><label>Signed date</label><p id="o-adult-media-date"></p></div>
           </div>
           <div class="detail-full" style="margin-top:1rem;">
             <label>Signature</label>
             <div id="o-sig-display"></div>
+          </div>
+          <div class="forms-block">
+            <div style="font-size:13px;font-weight:600;color:var(--ink-soft);text-transform:uppercase;letter-spacing:0.08em;">UAS forms</div>
+            <div class="print-row">
+              <button class="btn-download" onclick="printOfficialPdf('registration')">Print official UAS registration</button>
+              <button class="btn-download" onclick="printOfficialPdf('release')">Print official photo release</button>
+              <button class="btn-download" id="btn-print-auth" onclick="printOfficialPdf('authorization')">Print official parent/guardian authorization</button>
+            </div>
+            <p style="font-size:12px;color:var(--ink-soft);margin-bottom:4px;">Opens the official UAS PDF filled in with the student&rsquo;s answers. Check it over, then print.</p>
+            <div id="o-forms-summary"></div>
           </div>
         </div>
         <div class="not-complete" id="onboarding-pending-view">
@@ -360,6 +376,7 @@
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="https://cdn.jsdelivr.net/npm/@emailjs/browser@4/dist/email.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/pdf-lib@1.17.1/dist/pdf-lib.min.js"></script>
 <script>
   const SUPABASE_URL = 'https://vcipvtfjjzzukejjuggf.supabase.co';
   const SUPABASE_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InZjaXB2dGZqanp6dWtlamp1Z2dmIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODAwODUzMzAsImV4cCI6MjA5NTY2MTMzMH0.pqcxaMKogZmpBzv8jYLZd8Zl-1EY3JkqwQCM5rPZU8M';
@@ -544,7 +561,7 @@
       document.getElementById('onboarding-pending-view').style.display = 'none';
       document.getElementById('o-legal-name').textContent = app.legal_name || '—';
       document.getElementById('o-gender').textContent = app.gender || '—';
-      document.getElementById('o-dob').textContent = app.dob ? new Date(app.dob).toLocaleDateString('en-US',{month:'long',day:'numeric',year:'numeric'}) : '—';
+      document.getElementById('o-dob').textContent = app.dob ? fmtDateLong(app.dob) : '—';
       document.getElementById('o-allergies').textContent = app.allergies || '—';
       if (app.alaska_miles) { document.getElementById('o-miles').textContent = app.alaska_miles; document.getElementById('o-miles-wrap').style.display = 'block'; } else { document.getElementById('o-miles-wrap').style.display = 'none'; }
       document.getElementById('o-ec-name').textContent = app.ec_name || '—';
@@ -553,24 +570,28 @@
       document.getElementById('o-ec-email').textContent = app.ec_email || '—';
       document.getElementById('o-ec-address').textContent = app.ec_address || '—';
       document.getElementById('o-coc-name').textContent = app.coc_signed_name || '—';
-      document.getElementById('o-coc-date').textContent = app.coc_signed_date ? new Date(app.coc_signed_date).toLocaleDateString('en-US',{month:'long',day:'numeric',year:'numeric'}) : '—';
+      document.getElementById('o-coc-date').textContent = app.coc_signed_date ? fmtDateLong(app.coc_signed_date) : '—';
       if (app.student_type !== 'Adult Student') {
         document.getElementById('o-parent-perm-wrap').style.display = 'grid';
         document.getElementById('o-perm-attend').textContent = app.parent_permission_attend === 'yes' ? 'Yes' : (app.parent_permission_attend === 'no' ? 'No' : '—');
+        document.getElementById('o-perm-media-wrap').style.display = app.parent_permission_media ? 'block' : 'none';
         document.getElementById('o-perm-media').textContent = app.parent_permission_media === 'yes' ? 'Yes' : (app.parent_permission_media === 'no' ? 'No' : '—');
         document.getElementById('o-parent-sig-name').textContent = app.parent_guardian_name || '—';
-        document.getElementById('o-parent-sig-date').textContent = app.parent_guardian_date ? new Date(app.parent_guardian_date).toLocaleDateString('en-US',{month:'long',day:'numeric',year:'numeric'}) : '—';
+        document.getElementById('o-parent-sig-date').textContent = app.parent_guardian_date ? fmtDateLong(app.parent_guardian_date) : '—';
         document.getElementById('o-adult-media-wrap').style.display = 'none';
       } else {
         document.getElementById('o-parent-perm-wrap').style.display = 'none';
-        document.getElementById('o-adult-media-wrap').style.display = 'grid';
+        document.getElementById('o-adult-media-wrap').style.display = app.adult_media_permission ? 'grid' : 'none';
         document.getElementById('o-adult-media-perm').textContent = app.adult_media_permission === 'yes' ? 'Yes' : (app.adult_media_permission === 'no' ? 'No' : '—');
         document.getElementById('o-adult-media-sig').textContent = app.adult_media_signature || '—';
-        document.getElementById('o-adult-media-date').textContent = app.adult_media_signed_date ? new Date(app.adult_media_signed_date).toLocaleDateString('en-US',{month:'long',day:'numeric',year:'numeric'}) : '—';
+        document.getElementById('o-adult-media-date').textContent = app.adult_media_signed_date ? fmtDateLong(app.adult_media_signed_date) : '—';
       }
+      renderFormsSummary(app);
       const sigDiv = document.getElementById('o-sig-display');
       if (app.coc_signature && app.coc_signature.startsWith('data:image')) {
         sigDiv.innerHTML = '<img class="sig-preview" src="' + app.coc_signature + '" />';
+      } else if (app.coc_signature && app.coc_signature.startsWith('typed:')) {
+        sigDiv.innerHTML = '<span style="font-family:\'Dancing Script\',cursive;font-size:28px;">' + esc(app.coc_signature.replace('typed:','')) + '</span>';
       } else if (app.coc_signature && app.coc_signature.startsWith('uploaded:')) {
         sigDiv.innerHTML = '<span style="font-size:14px;color:var(--ink-mid);">Uploaded: ' + esc(app.coc_signature.replace('uploaded:','')) + '</span>';
       } else {
@@ -767,6 +788,7 @@ Sitka Conservation Society`;
         ['Media Release Signed Date', a.adult_media_signed_date]
       );
     }
+    formsCsvRows(a).forEach(r => rows.push(r));
     const csv = rows.map(r => r.map(csvEscape).join(',')).join('\n');
     const blob = new Blob([csv], { type: 'text/csv' });
     const url = URL.createObjectURL(blob);
@@ -782,8 +804,8 @@ Sitka Conservation Society`;
   function downloadOnboardingPDF() {
     if (!currentApp || !currentApp.onboarding_complete) return;
     const a = currentApp;
-    const dobStr = a.dob ? new Date(a.dob).toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' }) : '—';
-    const cocDateStr = a.coc_signed_date ? new Date(a.coc_signed_date).toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' }) : '—';
+    const dobStr = a.dob ? fmtDateLong(a.dob) : '—';
+    const cocDateStr = a.coc_signed_date ? fmtDateLong(a.coc_signed_date) : '—';
     let sigHtml = '—';
     if (a.coc_signature && a.coc_signature.startsWith('data:image')) {
       sigHtml = `<img src="${a.coc_signature}" style="max-width:280px;max-height:100px;border:1px solid #d4cfc3;border-radius:6px;" />`;
@@ -820,13 +842,13 @@ ${a.alaska_miles ? `<div class="row"><span class="label">Alaska Airlines #</span
 ${a.student_type !== 'Adult Student' ? `
 <h2>Parent / Guardian Permission</h2>
 <div class="row"><span class="label">Permission to Attend</span><span class="value">${a.parent_permission_attend === 'yes' ? 'Yes' : (a.parent_permission_attend === 'no' ? 'No' : '—')}</span></div>
-<div class="row"><span class="label">Media Release Permission</span><span class="value">${a.parent_permission_media === 'yes' ? 'Yes' : (a.parent_permission_media === 'no' ? 'No' : '—')}</span></div>
+${a.parent_permission_media ? `<div class="row"><span class="label">Media Release Permission (earlier version)</span><span class="value">${a.parent_permission_media === 'yes' ? 'Yes' : 'No'}</span></div>` : ''}
 <div class="row"><span class="label">Parent/Guardian Signature</span><span class="value">${esc(a.parent_guardian_name) || '—'}</span></div>
-<div class="row"><span class="label">Signed Date</span><span class="value">${a.parent_guardian_date ? new Date(a.parent_guardian_date).toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' }) : '—'}</span></div>` : `
-<h2>Media Release</h2>
-<div class="row"><span class="label">Permission Granted</span><span class="value">${a.adult_media_permission === 'yes' ? 'Yes' : (a.adult_media_permission === 'no' ? 'No' : '—')}</span></div>
-<div class="row"><span class="label">Signature</span><span class="value">${esc(a.adult_media_signature) || '—'}</span></div>
-<div class="row"><span class="label">Signed Date</span><span class="value">${a.adult_media_signed_date ? new Date(a.adult_media_signed_date).toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' }) : '—'}</span></div>`}
+<div class="row"><span class="label">Signed Date</span><span class="value">${a.parent_guardian_date ? fmtDateLong(a.parent_guardian_date) : '—'}</span></div>` : ''}
+${a.adult_media_permission ? `<h2>Media Release (earlier version)</h2>
+<div class="row"><span class="label">Permission Granted</span><span class="value">${a.adult_media_permission === 'yes' ? 'Yes' : 'No'}</span></div>
+<div class="row"><span class="label">Signature</span><span class="value">${esc(a.adult_media_signature) || '—'}</span></div>` : ''}
+${formsPdfHtml(a)}
 </body></html>`;
 
     const win = window.open('', '_blank');
@@ -875,7 +897,23 @@ ${a.student_type !== 'Adult Student' ? `
     ['Parent/Guardian Signed Date', a => a.parent_guardian_date],
     ['Adult Media Permission', a => a.adult_media_permission],
     ['Adult Media Signature', a => a.adult_media_signature],
-    ['Adult Media Signed Date', a => a.adult_media_signed_date]
+    ['Adult Media Signed Date', a => a.adult_media_signed_date],
+    ['Reg: UA ID', a => (a.uas_registration || {}).ua_id],
+    ['Reg: Degree', a => (a.uas_registration || {}).degree],
+    ['Reg: Mailing address', a => { const r = a.uas_registration; return r ? [r.address, r.city, r.state, r.zip].filter(Boolean).join(', ') : ''; }],
+    ['Reg: Daytime phone', a => (a.uas_registration || {}).phone_day],
+    ['Reg: Residency', a => RES_LABELS[(a.uas_registration || {}).residency] || ''],
+    ['Reg: Citizenship', a => (a.uas_registration || {}).citizenship],
+    ['Reg: Veteran', a => (a.uas_registration || {}).veteran],
+    ['Reg: Ethnicity', a => (a.uas_registration || {}).ethnicity],
+    ['Reg: Race', a => ((a.uas_registration || {}).race || []).map(k => RACE_LABELS[k] || k).join('; ')],
+    ['Reg: Signature', a => (a.uas_registration || {}).signature],
+    ['Reg: Signed date', a => (a.uas_registration || {}).signed_date],
+    ['Photo release: Signer', a => { const p = a.photo_release; return p ? (p.minor ? p.parent_name + ' (parent/guardian)' : p.signature) : ''; }],
+    ['Photo release: Date', a => (a.photo_release || {}).date],
+    ['UA authorization: Student signature', a => (a.parent_authorization || {}).student_signature],
+    ['UA authorization: Parent/guardian', a => (a.parent_authorization || {}).parent_name],
+    ['UA authorization: Parent signed date', a => (a.parent_authorization || {}).parent_date]
   ];
 
   function filterLabel() { return currentFilter === 'All' ? 'all' : currentFilter.toLowerCase(); }
@@ -945,6 +983,230 @@ ${a.student_type !== 'Adult Student' ? `
     if (!data || data.length === 0) { alert('Nothing was deleted. In Supabase, run: GRANT DELETE ON applications TO anon;'); return; }
     alert(data.length + ' applicant' + (data.length === 1 ? '' : 's') + ' deleted.');
     await loadApplications();
+  }
+
+
+  // ───────── UAS forms: summaries, exports, official PDFs ─────────
+  const RACE_LABELS = {
+    'alaska native-other':'Alaska Native \u2013 Other','aleut/unangax':'Aleut/Unangax','alutiiq/sugpiaq':'Alutiiq/Sugpiaq','american indian':'American Indian',"cup'ik":'Cup\u2019ik',
+    'dene/athabascan':'Den\u00e9/Athabascan','dene/athabascan-ahtna':'Den\u00e9/Athabascan \u2013 Ahtna','dene/athabascan-deg xinag':'Den\u00e9/Athabascan \u2013 Deg Xinag',
+    "dene/athabascan-dena'ina":'Den\u00e9/Athabascan \u2013 Dena\u2019ina',"dene/athabascan-gwich'in":'Den\u00e9/Athabascan \u2013 Gwich\u2019in','dene/athabascan-han':'Den\u00e9/Athabascan \u2013 Han',
+    'dene/athabascan-holikachuk':'Den\u00e9/Athabascan \u2013 Holikachuk','dene/athabascan-koyukon':'Den\u00e9/Athabascan \u2013 Koyukon','dene/athabascan-lower tanana':'Den\u00e9/Athabascan \u2013 Lower Tanana',
+    'dene/athabascan-tanacross':'Den\u00e9/Athabascan \u2013 Tanacross','dene/athabascan-up kuskokwim':'Den\u00e9/Athabascan \u2013 Up Kuskokwim','dene/athabascan-up tanana':'Den\u00e9/Athabascan \u2013 Up Tanana',
+    'eyak':'Eyak','first nations':'First Nations','haida':'Haida','indigenous-other':'Indigenous \u2013 Other','inupiaq':'Inupiaq','siberian yupik':'Siberian Yupik','tlingit':'Tlingit','tsimshian':'Tsimshian',"yup'ik":'Yup\u2019ik',
+    'asian-other':'Asian \u2013 Other','chinese':'Chinese','indian (asian subcont)':'Indian (Asian Subcontinent)','japanese':'Japanese','vietnamese':'Vietnamese',
+    'black or african american':'Black or African American','filipino':'Filipino','guamanian':'Guamanian','native hawaiian':'Native Hawaiian',
+    'other indigenous (pacific island)':'Other Indigenous (Pacific Island)','pacific islander - other':'Pacific Islander \u2013 Other','samoan':'Samoan','white':'White','international indigenous':'International Indigenous'
+  };
+  const RES_LABELS = { ak: 'Alaska resident', mil_active: 'Military \u2013 active duty', mil_dependent: 'Military \u2013 dependent child', other: 'Other state' };
+
+  function fmtDateLong(d) { return d ? new Date(d + 'T00:00:00').toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' }) : ''; }
+  function fmtDateShort(d) { if (!d) return ''; const x = d.split('-'); return x.length === 3 ? x[1] + '/' + x[2] + '/' + x[0] : d; }
+  function sigText(v) { return (v || '').replace('typed:', ''); }
+
+  // Returns [{ title, rows: [[label, value], ...] }] for the three UAS forms
+  function formsSections(a) {
+    const out = [];
+    const r = a.uas_registration;
+    if (r) {
+      const res = RES_LABELS[r.residency] || '';
+      out.push({ title: 'UAS Course Registration (BIOL S194, Sitka, Spring 2027)', rows: [
+        ['Name', [r.last_name, r.first_name, r.middle_initial].filter(Boolean).join(', ')],
+        ['UA ID', r.ua_id], ['Previous names', r.previous_names],
+        ['Email', r.email], ['Daytime phone', r.phone_day], ['Evening phone', r.phone_eve],
+        ['Degree seeking', r.degree === 'degree' ? 'Degree / certificate program' : (r.degree === 'non-degree' ? 'Non-degree seeking' : '')],
+        ['Mailing address', r.address], ['City / State / ZIP', [r.city, r.state, r.zip].filter(Boolean).join(', ')],
+        ['Residency', res + (r.residency === 'ak' && r.ak_resident_since ? ' (since ' + fmtDateLong(r.ak_resident_since) + ')' : '') + (r.residency === 'other' && r.other_state ? ': ' + r.other_state : '')],
+        ['Citizenship', r.citizenship === 'us' ? 'U.S. citizen' : (r.citizenship === 'non_us' ? 'Non-U.S. citizen' : '')],
+        ['Visa type', r.visa_type], ['Nation of birth', r.nation_birth], ['Nation of citizenship', r.nation_citizenship],
+        ['High school', [({ ak: 'Alaska high school', other: 'Other high school', ged: 'G.E.D.' })[r.hs_type], r.hs_name, r.hs_state].filter(Boolean).join(' \u2013 ')],
+        ['Graduation date', fmtDateLong(r.graduation_date)],
+        ['Veteran', r.veteran === 'yes' ? 'Yes' : (r.veteran === 'no' ? 'No' : '')],
+        ['Ethnicity', r.ethnicity === 'hispanic' ? 'Hispanic or Latino' : (r.ethnicity === 'not_hispanic' ? 'Not Hispanic or Latino' : '')],
+        ['Race', (r.race || []).map(k => RACE_LABELS[k] || k).join('; ')],
+        ['Student signature', r.signature], ['Signed date', fmtDateLong(r.signed_date)]
+      ]});
+    }
+    const p = a.photo_release;
+    if (p) {
+      out.push({ title: 'UAS Photo & Media Release', rows: [
+        ['Name', p.name], ['Date', fmtDateLong(p.date)], ['Email', p.email], ['Phone', p.phone],
+        ['Signature (adult)', p.signature],
+        ['Parent/guardian name', p.parent_name], ['Parent/guardian signature', p.parent_signature],
+        ['Parent/guardian email', p.parent_email], ['Parent/guardian phone', p.parent_phone]
+      ]});
+    }
+    const g = a.parent_authorization;
+    if (g) {
+      out.push({ title: 'K-12 Student Parent/Guardian Authorization (under 18)', rows: [
+        ['Student', g.student_name], ['UA ID', g.ua_id],
+        ['Student signature', g.student_signature], ['Student signed date', fmtDateLong(g.student_date)],
+        ['Parent/guardian name', g.parent_name], ['Parent/guardian signature', g.parent_signature], ['Parent/guardian signed date', fmtDateLong(g.parent_date)]
+      ]});
+    }
+    return out.map(sec => ({ title: sec.title, rows: sec.rows.filter(row => row[1]) }));
+  }
+
+  function renderFormsSummary(app) {
+    const secs = formsSections(app);
+    document.getElementById('btn-print-auth').style.display = app.parent_authorization ? '' : 'none';
+    document.getElementById('o-forms-summary').innerHTML = secs.length ? secs.map(sec =>
+      '<h3>' + esc(sec.title) + '</h3><div class="forms-rows">' +
+      sec.rows.map(row => '<div class="' + (row[1].length > 40 ? 'full' : '') + '"><span class="k">' + esc(row[0]) + '</span>' + esc(row[1]) + '</div>').join('') +
+      '</div>').join('') : '<p style="font-size:13px;color:var(--ink-soft);margin-top:8px;">This student completed onboarding before the UAS forms were added.</p>';
+  }
+
+  // ----- official PDFs (pdf-lib), files live in the repo's forms/ folder -----
+  const OFFICIAL_PDFS = {
+    registration: 'forms/UAS-Course-Registration-BIOL-S194.pdf',
+    release: 'forms/UAS-Photo-Release.pdf',
+    authorization: 'forms/Parent-Guardian-Authorization.pdf'
+  };
+
+  async function sigImage(pdfDoc, text) {
+    await document.fonts.load('48px "Dancing Script"');
+    const c = document.createElement('canvas');
+    const ctx = c.getContext('2d');
+    ctx.font = '48px "Dancing Script", cursive';
+    const w = Math.ceil(ctx.measureText(text).width) + 24, h = 80;
+    c.width = w; c.height = h;
+    ctx.font = '48px "Dancing Script", cursive';
+    ctx.fillStyle = '#111';
+    ctx.textBaseline = 'middle';
+    ctx.fillText(text, 12, h / 2);
+    const img = await pdfDoc.embedPng(c.toDataURL('image/png'));
+    return { img, w, h };
+  }
+  async function drawSig(pdfDoc, page, text, x, y, maxW, maxH) {
+    if (!text) return;
+    const s = await sigImage(pdfDoc, text);
+    const k = Math.min(maxW / s.w, maxH / s.h);
+    page.drawImage(s.img, { x, y, width: s.w * k, height: s.h * k });
+  }
+
+  async function buildOfficialPdf(kind, a) {
+    const { PDFDocument, StandardFonts, rgb } = PDFLib;
+    const resp = await fetch(OFFICIAL_PDFS[kind]);
+    if (!resp.ok) throw new Error('Could not load ' + OFFICIAL_PDFS[kind] + '. Upload the forms folder to GitHub next to admin.html.');
+    const pdf = await PDFDocument.load(await resp.arrayBuffer());
+    const font = await pdf.embedFont(StandardFonts.Helvetica);
+    const ink = rgb(0.05, 0.05, 0.3);
+    const txt = (page, t, x, y, size, maxW) => {
+      if (!t) return;
+      t = String(t); let sz = size || 10;
+      if (maxW) while (sz > 6 && font.widthOfTextAtSize(t, sz) > maxW) sz -= 0.5;
+      page.drawText(t, { x, y, size: sz, font, color: ink });
+    };
+
+    if (kind === 'registration') {
+      const r = a.uas_registration || {};
+      const form = pdf.getForm();
+      const setT = (name, val) => { if (!val) return; try { form.getTextField(name).setText(String(val)); } catch (e) { console.warn('field', name, e.message); } };
+      const chk = (name) => { try { form.getCheckBox(name).check(); } catch (e) { console.warn('box', name, e.message); } };
+      const uaField = form.getFields().find(f => f.getName().indexOf('UA ID') === 0);
+      if (uaField && r.ua_id) uaField.setText(r.ua_id);
+      setT('last name first name middle initial', [r.last_name, r.first_name].filter(Boolean).join(', ') + (r.middle_initial ? ' ' + r.middle_initial : ''));
+      setT('previous name', r.previous_names);
+      setT('DOB', a.dob ? (function (d) { const x = d.split('-'); return x[1] + '/' + x[2] + '/' + x[0].slice(2); })(a.dob) : '');
+      if (a.gender === 'Female') chk('female'); else if (a.gender === 'Male') chk('male');
+      setT('preferred email address', r.email);
+      setT('mailing address', r.address);
+      setT('city/state/zip code', [r.city, r.state].filter(Boolean).join(', ') + (r.zip ? ' ' + r.zip : ''));
+      setT('daytime phone', r.phone_day); setT('evening phone', r.phone_eve);
+      chk('Sitka'); chk('spring'); setT('spring year', '27');
+      setT('total credits', '2');
+      chk(r.degree === 'degree' ? 'degree/cert program' : 'non-degree seeking');
+      if (r.residency === 'ak') { chk('alaska resident'); setT('Alaska Resident', fmtDateShort(r.ak_resident_since)); }
+      if (r.residency === 'mil_active') chk('military-active duty');
+      if (r.residency === 'mil_dependent') chk('military-dependent child');
+      if (r.residency === 'other') { chk('other state:'); setT('other state', r.other_state); }
+      if (r.citizenship === 'us') chk('US citizen');
+      if (r.citizenship === 'non_us') { chk('non-us citizen'); setT('VISA Type', r.visa_type); setT('nation of birth', r.nation_birth); setT('nation of citizenship', r.nation_citizenship); }
+      if (r.hs_type === 'ak') { chk('AK high school'); setT('alaska high school', r.hs_name); }
+      if (r.hs_type === 'other') { chk('other HS'); setT('other high school', r.hs_name); }
+      if (r.hs_type === 'ged') { chk('GED'); setT('GED/state', r.hs_state); }
+      if (r.hs_type !== 'ged') setT('State', r.hs_state);
+      setT('graduation date', fmtDateShort(r.graduation_date));
+      if (r.veteran === 'yes') chk('yes'); if (r.veteran === 'no') chk('no');
+      if (r.ethnicity === 'hispanic') chk('hispanic or latino');
+      if (r.ethnicity === 'not_hispanic') chk('not hispanic or latino');
+      const page = pdf.getPages()[0];
+      const wantAI = (r.race || []).indexOf('american indian') >= 0, wantCup = (r.race || []).indexOf("cup'ik") >= 0;
+      (r.race || []).forEach(k => { if (k !== 'american indian' && k !== "cup'ik") chk(k); });
+      form.updateFieldAppearances(font);
+      // "American Indian" and "Cup'ik" share one field name in the UAS form, so tick each widget individually
+      try {
+        form.getCheckBox('american indian').acroField.getWidgets().forEach(w => {
+          const y = w.getRectangle().y;
+          if ((wantAI && Math.abs(y - 232) < 4) || (wantCup && Math.abs(y - 221) < 4)) w.setAppearanceState(PDFLib.PDFName.of('Yes'));
+        });
+      } catch (e) { console.warn('race widgets', e.message); }
+      await drawSig(pdf, page, r.signature, 540, 229, 150, 18);
+      txt(page, fmtDateShort(r.signed_date), 705, 231, 9, 70);
+    }
+
+    if (kind === 'release') {
+      const p = a.photo_release || {};
+      const page = pdf.getPages()[0];
+      const H = page.getHeight();
+      txt(page, fmtDateShort(p.date), 80, H - 389 + 2, 10, 128);
+      txt(page, p.name, 113, H - 413 + 2, 10, 262);
+      if (!p.minor) await drawSig(pdf, page, p.signature, 142, H - 437 + 1, 200, 22);
+      txt(page, p.email, 84, H - 461 + 2, 9, 134);
+      txt(page, p.phone, 258, H - 461 + 2, 9, 118);
+      if (p.minor) {
+        txt(page, p.parent_name, 177, H - 520.5 + 2, 10, 198);
+        await drawSig(pdf, page, p.parent_signature, 198, H - 544.5 + 1, 180, 22);
+        txt(page, p.parent_email, 82, H - 568.5 + 2, 9, 134);
+        txt(page, p.parent_phone, 254, H - 568.5 + 2, 9, 124);
+      }
+    }
+
+    if (kind === 'authorization') {
+      const g = a.parent_authorization || {};
+      const pages = pdf.getPages();
+      txt(pages[0], g.student_name, 146, 792 - 137 + 2, 10, 176);
+      txt(pages[0], g.ua_id, 426, 792 - 137 + 2, 10, 76);
+      const p2 = pages[1];
+      await drawSig(pdf, p2, g.student_signature, 158, 792 - 500 + 1, 220, 24);
+      txt(p2, fmtDateShort(g.student_date), 458, 792 - 500 + 2, 10, 80);
+      txt(p2, g.parent_name, 181, 792 - 527 + 2, 10, 212);
+      await drawSig(pdf, p2, g.parent_signature, 197, 792 - 554 + 1, 195, 24);
+      txt(p2, fmtDateShort(g.parent_date), 458, 792 - 554 + 2, 10, 80);
+    }
+    return pdf.save();
+  }
+
+  async function printOfficialPdf(kind) {
+    if (!currentApp) return;
+    const a = currentApp;
+    if ((kind === 'registration' && !a.uas_registration) || (kind === 'release' && !a.photo_release) || (kind === 'authorization' && !a.parent_authorization)) {
+      alert('This student has no answers saved for that form.'); return;
+    }
+    const w = window.open('', '_blank');
+    try {
+      const bytes = await buildOfficialPdf(kind, a);
+      const url = URL.createObjectURL(new Blob([bytes], { type: 'application/pdf' }));
+      if (w) { w.location = url; }
+      else {
+        const link = document.createElement('a'); link.href = url;
+        link.download = kind + '_' + (a.name || 'student').replace(/\s+/g, '_') + '.pdf';
+        document.body.appendChild(link); link.click(); document.body.removeChild(link);
+      }
+    } catch (e) {
+      if (w) w.close();
+      alert('Could not build the PDF: ' + e.message);
+    }
+  }
+
+  function formsCsvRows(a) {
+    const rows = [];
+    formsSections(a).forEach(sec => sec.rows.forEach(row => rows.push([sec.title.split(' (')[0] + ' \u2014 ' + row[0], row[1]])));
+    return rows;
+  }
+  function formsPdfHtml(a) {
+    return formsSections(a).map(sec => '<h2>' + esc(sec.title) + '</h2>' +
+      sec.rows.map(row => '<div class="row"><span class="label">' + esc(row[0]) + '</span><span class="value">' + esc(row[1]) + '</span></div>').join('')).join('');
   }
 
   function esc(str) {

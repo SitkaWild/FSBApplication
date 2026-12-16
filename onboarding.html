@@ -91,6 +91,18 @@
   .permission-box p { margin-bottom: 0.75rem; }
   .student-name-display { background: var(--cream); border-radius: 6px; padding: 8px 12px; font-size: 14px; color: var(--ink); margin-bottom: 1rem; }
 
+  .hint { font-size: 13px; color: var(--ink-soft); line-height: 1.5; margin-bottom: 6px; }
+  .radio-group.stack { flex-direction: column; gap: 0.5rem; }
+  .field-row3 { display: grid; grid-template-columns: 2fr 2fr 1fr; gap: 1rem; }
+  .field-row3b { display: grid; grid-template-columns: 2fr 1fr 1.5fr; gap: 1rem; }
+  .conditional-field { display: none; }
+  .conditional-field.visible { display: block; }
+  .race-group { margin-bottom: 0.9rem; }
+  .race-group h4 { font-size: 12px; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: var(--ink-soft); margin-bottom: 6px; }
+  .race-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 4px 12px; }
+  .race-grid label { display: flex; align-items: center; gap: 8px; font-size: 14px; font-weight: 400; color: var(--ink); cursor: pointer; margin: 0; }
+  .race-grid input[type=checkbox] { width: 16px; height: 16px; accent-color: var(--forest-light); }
+
   /* Typed signature */
   .sig-type-wrap { border: 1px solid var(--border); border-radius: 6px; background: white; padding: 1rem 1.25rem; margin-bottom: 8px; min-height: 80px; display: flex; align-items: center; justify-content: center; }
   .sig-type-input { width: 100%; font-family: 'Dancing Script', cursive !important; font-size: 32px; color: #1c1c1a; border: none; background: transparent; outline: none; text-align: center; }
@@ -149,7 +161,7 @@
   }
 
   @media (max-width: 560px) {
-    .field-row { grid-template-columns: 1fr; }
+    .field-row, .field-row3, .field-row3b { grid-template-columns: 1fr; }
     .progress-wrap { padding: 0.75rem 1rem; }
     .step-label { display: none; }
     .page-body { padding: 1.5rem 1rem 3rem; }
@@ -178,6 +190,11 @@
     <div class="step-item">
       <div class="step-circle" id="sc-3">3</div>
       <span class="step-label" id="sl-3">Documents</span>
+    </div>
+    <div class="step-line" id="line-3"></div>
+    <div class="step-item">
+      <div class="step-circle" id="sc-4">4</div>
+      <span class="step-label" id="sl-4">UAS Forms</span>
     </div>
   </div>
 </div>
@@ -292,7 +309,7 @@
     <!-- STEP 3: Documents -->
     <div class="step-panel" id="step-3">
       <h2 class="step-heading">Documents &amp; Waivers</h2>
-      <p class="step-subheading">Please review and sign the Code of Conduct below. Additional documents will be added soon.</p>
+      <p class="step-subheading">Please review the class syllabus and sign the Code of Conduct below. The UAS forms come next.</p>
 
       <!-- Code of Conduct -->
       <div class="section-title">SCS Youth Code of Conduct</div>
@@ -343,8 +360,8 @@
 
       <hr />
 
-      <!-- Placeholder documents -->
-      <div class="section-title">Additional Documents</div>
+      <!-- Class syllabus -->
+      <div class="section-title">Class Syllabus</div>
 
       <div class="doc-placeholder">
         <div class="doc-placeholder-left">
@@ -352,52 +369,6 @@
           <div><div class="doc-name">Class Syllabus</div><div class="doc-status">View or download</div></div>
         </div>
         <a class="doc-badge-link" href="syllabus.pdf" target="_blank" rel="noopener">View PDF</a>
-      </div>
-
-      <div class="doc-placeholder">
-        <div class="doc-placeholder-left">
-          <div class="doc-icon"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg></div>
-          <div><div class="doc-name">UAS Registration Form</div><div class="doc-status">View or download</div></div>
-        </div>
-        <a class="doc-badge-link" href="uas_registration_form.pdf" target="_blank" rel="noopener">View PDF</a>
-      </div>
-
-      <div class="doc-placeholder" id="uas-parent-wrap">
-        <div class="doc-placeholder-left">
-          <div class="doc-icon"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg></div>
-          <div><div class="doc-name">UAS Parent Form</div><div class="doc-status">For high school students — coming soon</div></div>
-        </div>
-        <span class="doc-badge">Pending upload</span>
-      </div>
-
-      <div id="media-release-wrap">
-        <div class="doc-placeholder">
-          <div class="doc-placeholder-left">
-            <div class="doc-icon"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg></div>
-            <div><div class="doc-name">Media Release</div><div class="doc-status">View or download</div></div>
-          </div>
-          <a class="doc-badge-link" href="media_release.pdf" target="_blank" rel="noopener">View PDF</a>
-        </div>
-
-        <div class="field" style="margin-top:0.75rem;">
-          <label id="adult-media-label">Do you give permission for our partner organizations to include your images in photos/videos from the event in their media releases? <span class="req">*</span></label>
-          <div class="radio-group">
-            <label><input type="radio" name="adult-media" value="yes" /> Yes</label>
-            <label><input type="radio" name="adult-media" value="no" /> No</label>
-          </div>
-        </div>
-
-        <div class="field">
-          <label>Signature <span class="req">*</span></label>
-          <div class="sig-type-wrap">
-            <input class="sig-type-input" id="adult-media-sig-typed" type="text" placeholder="Type your name to sign" autocomplete="off" />
-          </div>
-        </div>
-
-        <div class="field">
-          <label for="adult-media-sig-date">Date <span class="req">*</span></label>
-          <input type="date" id="adult-media-sig-date" style="max-width:220px;" />
-        </div>
       </div>
 
       <div id="parent-approval-wrap">
@@ -413,14 +384,6 @@
           <div class="radio-group">
             <label><input type="radio" name="perm-attend" value="yes" /> Yes</label>
             <label><input type="radio" name="perm-attend" value="no" /> No</label>
-          </div>
-        </div>
-
-        <div class="field">
-          <label id="perm-media-label">Do you give permission for the partner organizations to include your student's images in photos/videos from the event in media releases? <span class="req">*</span></label>
-          <div class="radio-group">
-            <label><input type="radio" name="perm-media" value="yes" /> Yes</label>
-            <label><input type="radio" name="perm-media" value="no" /> No</label>
           </div>
         </div>
 
@@ -441,6 +404,208 @@
 
       <div class="actions">
         <button class="btn btn-secondary" onclick="goToStep(2)">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="15 18 9 12 15 6"/></svg>
+          Back
+        </button>
+        <button class="btn btn-primary" onclick="goToStep(4)">
+          Next: UAS Forms
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="9 18 15 12 9 6"/></svg>
+        </button>
+        <button class="btn btn-outline" onclick="printPage()">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg>
+          Print / Save PDF
+        </button>
+      </div>
+    </div>
+
+    <!-- STEP 4: UAS Forms -->
+    <div class="step-panel" id="step-4">
+      <h2 class="step-heading">UAS Forms</h2>
+      <p class="step-subheading">These forms are required by the University of Alaska Southeast. Please fill them out carefully. For your safety, do not enter a Social Security number anywhere in this portal.</p>
+
+      <!-- 1. Registration -->
+      <div class="section-title">1. UAS Course Registration</div>
+      <div class="permission-box"><strong>BIOL S194 TC1 &mdash; Practicum</strong> &middot; Course ref #36180 &middot; 2 credits &middot; Sitka campus &middot; Spring 2027</div>
+
+      <div class="field-row3">
+        <div class="field"><label for="reg-last">Last name <span class="req">*</span></label><input type="text" id="reg-last" autocomplete="family-name" /></div>
+        <div class="field"><label for="reg-first">First name <span class="req">*</span></label><input type="text" id="reg-first" autocomplete="given-name" /></div>
+        <div class="field"><label for="reg-mi">Middle initial</label><input type="text" id="reg-mi" maxlength="2" /></div>
+      </div>
+      <div class="field-row">
+        <div class="field">
+          <label for="reg-uaid">UA ID # <span class="opt">(if you have one)</span></label>
+          <input type="text" id="reg-uaid" placeholder="Leave blank if you don't have one" autocomplete="off" />
+        </div>
+        <div class="field"><label for="reg-prev">Previous names <span class="opt">(optional)</span></label><input type="text" id="reg-prev" /></div>
+      </div>
+      <p class="hint" style="margin-top:-6px;margin-bottom:1.25rem;">Never enter a Social Security number here. If you are a new UAS student without a UA ID, give your SSN directly to the UAS registrar (sitka.registrations@uas.alaska.edu or 907-747-7700).</p>
+
+      <div class="field-row">
+        <div class="field"><label for="reg-email">Preferred email <span class="req">*</span></label><input type="email" id="reg-email" autocomplete="email" /></div>
+        <div class="field"><label for="reg-phone-day">Daytime phone <span class="req">*</span></label><input type="tel" id="reg-phone-day" autocomplete="tel" /></div>
+      </div>
+      <div class="field-row">
+        <div class="field"><label for="reg-phone-eve">Evening / message phone <span class="opt">(optional)</span></label><input type="tel" id="reg-phone-eve" /></div>
+        <div class="field"><label for="reg-degree">Degree seeking? <span class="req">*</span></label>
+          <select id="reg-degree"><option value="">&mdash; Select &mdash;</option><option value="non-degree">Non-degree seeking</option><option value="degree">Degree / certificate program</option></select>
+        </div>
+      </div>
+      <div class="field"><label for="reg-address">Mailing address <span class="req">*</span></label><input type="text" id="reg-address" autocomplete="street-address" placeholder="Street address or PO Box" /></div>
+      <div class="field-row3b">
+        <div class="field"><label for="reg-city">City <span class="req">*</span></label><input type="text" id="reg-city" autocomplete="address-level2" /></div>
+        <div class="field"><label for="reg-state">State <span class="req">*</span></label><input type="text" id="reg-state" maxlength="2" placeholder="AK" autocomplete="address-level1" /></div>
+        <div class="field"><label for="reg-zip">ZIP code <span class="req">*</span></label><input type="text" id="reg-zip" autocomplete="postal-code" /></div>
+      </div>
+
+      <div class="field">
+        <label>Residency <span class="req">*</span></label>
+        <div class="radio-group stack">
+          <label><input type="radio" name="reg-res" value="ak" /> Alaska resident</label>
+          <label><input type="radio" name="reg-res" value="mil_active" /> Military &ndash; active duty</label>
+          <label><input type="radio" name="reg-res" value="mil_dependent" /> Military &ndash; dependent child</label>
+          <label><input type="radio" name="reg-res" value="other" /> Other state</label>
+        </div>
+      </div>
+      <div class="field conditional-field" id="reg-res-ak-wrap"><label for="reg-res-date">Alaska resident since (date)</label><input type="date" id="reg-res-date" style="max-width:220px;" /></div>
+      <div class="field conditional-field" id="reg-res-other-wrap"><label for="reg-res-other">Which state? <span class="req">*</span></label><input type="text" id="reg-res-other" style="max-width:220px;" /></div>
+
+      <div class="field">
+        <label>Citizenship <span class="req">*</span></label>
+        <div class="radio-group">
+          <label><input type="radio" name="reg-cit" value="us" /> U.S. citizen</label>
+          <label><input type="radio" name="reg-cit" value="non_us" /> Non-U.S. citizen</label>
+        </div>
+      </div>
+      <div class="conditional-field" id="reg-cit-wrap">
+        <div class="field-row3b">
+          <div class="field"><label for="reg-visa">Visa type</label><input type="text" id="reg-visa" /></div>
+          <div class="field"><label for="reg-nation-birth">Nation of birth</label><input type="text" id="reg-nation-birth" /></div>
+          <div class="field"><label for="reg-nation-cit">Nation of citizenship</label><input type="text" id="reg-nation-cit" /></div>
+        </div>
+      </div>
+
+      <div class="field">
+        <label>High school <span class="opt">(optional &ndash; fill in if it applies)</span></label>
+        <div class="radio-group stack">
+          <label><input type="radio" name="reg-hs" value="ak" /> Alaska high school</label>
+          <label><input type="radio" name="reg-hs" value="other" /> Other high school</label>
+          <label><input type="radio" name="reg-hs" value="ged" /> G.E.D.</label>
+        </div>
+      </div>
+      <div class="field-row3b">
+        <div class="field"><label for="reg-hs-name">High school name</label><input type="text" id="reg-hs-name" /></div>
+        <div class="field"><label for="reg-hs-state">State</label><input type="text" id="reg-hs-state" maxlength="2" /></div>
+        <div class="field"><label for="reg-grad">Graduation date</label><input type="date" id="reg-grad" /></div>
+      </div>
+
+      <div class="field-row">
+        <div class="field"><label>Veteran? <span class="opt">(optional)</span></label>
+          <div class="radio-group"><label><input type="radio" name="reg-vet" value="yes" /> Yes</label><label><input type="radio" name="reg-vet" value="no" /> No</label></div>
+        </div>
+        <div class="field"><label>Ethnicity <span class="opt">(optional)</span></label>
+          <div class="radio-group stack"><label><input type="radio" name="reg-eth" value="hispanic" /> Hispanic or Latino</label><label><input type="radio" name="reg-eth" value="not_hispanic" /> Not Hispanic or Latino</label></div>
+        </div>
+      </div>
+
+      <div class="field">
+        <label>Race <span class="opt">(optional &ndash; select all that apply)</span></label>
+        <p class="hint">Diversity in those we serve helps support grants for many student programs.</p>
+        <div id="race-groups"></div>
+      </div>
+
+      <div class="permission-box" style="font-size:13px;">I understand that by submitting this registration I am responsible for the tuition and fees associated with any course(s) for which I have registered, whether or not I successfully complete the course(s). I am responsible for dropping courses by the published deadlines to ensure charges are not incurred. If I default on this student account, I promise to pay for the collection, attorney, and legal fees necessary for the collection of any amounts owed to the University of Alaska, which may be based on a percentage at a maximum of 40% of the debt. If I do not pay, the university may take my Permanent Fund Dividend under Alaska Statutes 14.40.251 and 43.23.073 and pursue other collection methods. I also understand that past due debt may be reported to credit bureaus.</div>
+      <div class="field">
+        <label>Student signature <span class="req">*</span></label>
+        <div class="sig-type-wrap"><input class="sig-type-input" id="reg-sig" type="text" placeholder="Type your name to sign" autocomplete="off" /></div>
+        <p class="sig-disclaimer">By typing your name above, you agree to adopt this electronic signature as your legal signature for this document.</p>
+      </div>
+      <div class="field"><label for="reg-sig-date">Date <span class="req">*</span></label><input type="date" id="reg-sig-date" style="max-width:220px;" /></div>
+
+      <hr />
+
+      <!-- 2. Photo release -->
+      <div class="section-title">2. UAS Photo &amp; Media Release</div>
+      <div class="permission-box">
+        <p><strong>Consent to be photographed or audio/video recorded &hellip; and release to the University of Alaska Southeast</strong></p>
+        <p>I authorize the University of Alaska Southeast (UAS) to take photographs of me, make audio recordings of me, or video record me and to use the photographs, audio recordings and videos in any medium, including print and digital publications, slide presentations, social media websites, video productions, in advertising, on signs and in promotional materials.</p>
+        <p>I also give UAS permission to use my name, academic class standing, and my relationship with UAS (e.g., student, prospective student, visitor, faculty member or staff member) in print, or in an audio and/or video recording and on the Internet.</p>
+        <p>I agree that the photographs, recordings, and videos containing my image and/or voice are the property of UAS, and I hereby release UAS from all claims that I may have from the use of my image or voice.</p>
+        <p style="margin-bottom:0;">I have read and understand the terms of this release.</p>
+      </div>
+      <p class="hint">Signing is consent. If you or your student should not be photographed, contact scs@sitkawild.org before signing.</p>
+      <div class="field-row">
+        <div class="field"><label for="rel-name">Your name <span class="req">*</span></label><input type="text" id="rel-name" /></div>
+        <div class="field"><label for="rel-date">Date <span class="req">*</span></label><input type="date" id="rel-date" /></div>
+      </div>
+      <div class="field-row">
+        <div class="field"><label for="rel-email">Email</label><input type="email" id="rel-email" /></div>
+        <div class="field"><label for="rel-phone">Phone</label><input type="tel" id="rel-phone" /></div>
+      </div>
+      <div id="release-adult-sig">
+        <div class="field">
+          <label>Signature (adult) <span class="req">*</span></label>
+          <div class="sig-type-wrap"><input class="sig-type-input" id="rel-sig" type="text" placeholder="Type your name to sign" autocomplete="off" /></div>
+          <p class="sig-disclaimer">By typing your name above, you agree to adopt this electronic signature as your legal signature for this document.</p>
+        </div>
+      </div>
+      <div id="release-minor-wrap" style="display:none;">
+        <p style="font-size:14px;font-weight:600;color:var(--ink-mid);margin:6px 0 10px;">Because you are under 18, a parent or legal guardian must sign:</p>
+        <div class="field"><label for="rel-par-name">Name of parent or guardian <span class="req">*</span></label><input type="text" id="rel-par-name" /></div>
+        <div class="field">
+          <label>Signature of parent or guardian <span class="req">*</span></label>
+          <div class="sig-type-wrap"><input class="sig-type-input" id="rel-par-sig" type="text" placeholder="Type parent/guardian name to sign" autocomplete="off" /></div>
+          <p class="sig-disclaimer">By typing the name above, the parent or legal guardian agrees to adopt this electronic signature as their legal signature for this document.</p>
+        </div>
+        <div class="field-row">
+          <div class="field"><label for="rel-par-email">Parent/guardian email</label><input type="email" id="rel-par-email" /></div>
+          <div class="field"><label for="rel-par-phone">Parent/guardian phone</label><input type="tel" id="rel-par-phone" /></div>
+        </div>
+      </div>
+
+      <!-- 3. Parent/guardian authorization (under 18) -->
+      <div id="auth-wrap" style="display:none;">
+        <hr />
+        <div class="section-title">3. K-12 Student Parent/Guardian Authorization</div>
+        <p class="hint">University of Alaska Anchorage / Fairbanks / Southeast. Required for students younger than 18.</p>
+        <div class="student-name-display"><strong>Student:</strong> <span id="auth-student-name">&mdash;</span> &nbsp;&middot;&nbsp; <strong>UA ID:</strong> <span id="auth-uaid">&mdash;</span></div>
+        <div class="coc-box" style="max-height:340px;">
+          <p>As per University Regulation R10.05.015 (Dual Enrollment), the K-12 student registration process at the University of Alaska Anchorage (UAA), University of Alaska Fairbanks (UAF), and University of Alaska Southeast (UAS) requires K-12 students younger than 18 and their parent/guardians to sign this authorization for university enrollment. This authorization identifies some of the issues encountered by K-12 students, but should in no way be considered comprehensive. If the minority-age K-12 student is enrolling under a dual enrollment agreement between a K-12 institution and a University institution, some of the issues listed below may be superseded in part if there is an explicit provision in that agreement that overrides this authorization on a particular point.</p>
+          <p><strong>As a parent/guardian of the above K-12 student, I understand and agree that:</strong></p>
+          <ol style="padding-left:1.25rem;">
+            <li>Except as may be specifically provided in a dual enrollment agreement between a K-12 institution and a UA institution, enrollment at the university generally imposes the same responsibilities and grants the same rights to matriculated university students, regardless of age. Student rights and responsibilities are delineated in Regents&rsquo; Policy Chapter 09.02.</li>
+            <li>A K-12 student who registers in a University course is fully responsible for complying with all policies and procedures of the University, including Regents&rsquo; Policies, University Regulations, and campus policies (specifically, but not limited to, Regents&rsquo; Policy Chapter 09).</li>
+            <li>University courses attempted and grades assigned will become part of a permanent post-K-12 academic record. This may impact future admissions, financial aid eligibility and/or ability to graduate with honors.</li>
+            <li>Parents or legal guardians are responsible for any and all charges made to the student&rsquo;s account, including those for tuition, fees, textbooks, supplies, fines for parking infractions, overdue library materials, or other instances where fines may be assessed, except as may be specifically provided in a dual enrollment agreement between a K-12 institution and a UA institution. I understand that I may be required to sign another document with more details about my financial responsibility.</li>
+            <li>The university primarily serves those over 18, and students under 18 may come into contact with the following: adult situations, adult language, or graphic and potentially disturbing topics being viewed or discussed in class or included in required study materials; a requirement for Title IX training (discrimination on the basis of gender) that presents adult situations; unsupervised contact with adults on campuses and in buildings that are at times open to the public; supplies, equipment, furnishings, and facilities that are sized for adults.</li>
+            <li>The university reserves the right to withdraw K-12 students under the age of 18 from classes if they cannot safely use the supplies, equipment, furnishings, and facilities that are normally provided to students. The university will make reasonable accommodations required under the Americans with Disabilities Act. The university is not subject to, and does not undertake to fulfill, the obligations of a K-12 school under the Individuals with Disabilities Education Act.</li>
+            <li>Legal restrictions may require the university to exclude individuals below a certain minimum age from a small number of classes and programs. These will be identified in university catalogs or course schedules.</li>
+            <li>Parents, guardians, or other adults or minors may not attend classes solely to supervise a matriculated minor student unless the supervisor is also enrolled in the class. This does not apply to persons assisting disabled students when such assistance is an approved accommodation.</li>
+            <li>Under the Family Education Rights Protection Act (FERPA), minor students enrolled at the University have the same privacy rights over their education records as students of majority age. This includes the right to specify whether the student&rsquo;s directory information is to be made available to the public or withheld. The additional rights that parents have with respect to children&rsquo;s student educational records at K-12 schools do not apply at the University level. Parents/Guardians may not be able to access University student records without a valid authorization signed by the student and on file with the University delivering the course(s), unless the circumstances meet one of the recognized FERPA exceptions. For students who are a part of a middle college or other dual enrollment program, parents/guardians can nonetheless access the student&rsquo;s school district education records, including any student conduct records the University has conveyed to the K-12 institution, from the K-12 institution.</li>
+            <li>I understand that particular UA courses may require waiver forms to be completed and signed by the student and by myself as parent/guardian as a requirement for enrollment.</li>
+          </ol>
+          <p><strong>I affirm that I have read, understand, and agree to the above.</strong></p>
+        </div>
+        <div class="field-row">
+          <div class="field">
+            <label>Student signature <span class="req">*</span></label>
+            <div class="sig-type-wrap"><input class="sig-type-input" id="auth-stu-sig" type="text" placeholder="Student: type your name" autocomplete="off" /></div>
+          </div>
+          <div class="field"><label for="auth-stu-date">Date <span class="req">*</span></label><input type="date" id="auth-stu-date" /></div>
+        </div>
+        <div class="field"><label for="auth-par-name">Parent/guardian name <span class="req">*</span></label><input type="text" id="auth-par-name" /></div>
+        <div class="field-row">
+          <div class="field">
+            <label>Parent/guardian signature <span class="req">*</span></label>
+            <div class="sig-type-wrap"><input class="sig-type-input" id="auth-par-sig" type="text" placeholder="Parent/guardian: type name" autocomplete="off" /></div>
+          </div>
+          <div class="field"><label for="auth-par-date">Date <span class="req">*</span></label><input type="date" id="auth-par-date" /></div>
+        </div>
+        <p class="sig-disclaimer">By typing names above, the student and parent/guardian each agree to adopt their electronic signature as their legal signature for this document.</p>
+      </div>
+
+      <div class="actions">
+        <button class="btn btn-secondary" onclick="goToStep(3)">
           <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="15 18 9 12 15 6"/></svg>
           Back
         </button>
@@ -479,19 +644,14 @@
     if (error || !data) { showError(); return; }
     appData = data;
 
-    // Hide HS-only or Adult-only sections depending on student type
+    // The class parent/guardian permission form is for high school students only
     if (data.student_type === 'Adult Student') {
-      document.getElementById('uas-parent-wrap').style.display = 'none';
       document.getElementById('parent-approval-wrap').style.display = 'none';
-    } else {
-      document.getElementById('media-release-wrap').style.display = 'none';
     }
     await loadProgramSettings();
-    if (data.student_type === 'Adult Student') {
-      renderAdultMediaConsent();
-    } else {
-      renderPermissionFormIntro();
-    }
+    if (data.student_type !== 'Adult Student') renderPermissionFormIntro();
+    buildRaceGroups();
+    wireFormToggles();
 
     document.getElementById('loading-screen').style.display = 'none';
     document.getElementById('main-content').style.display = 'block';
@@ -506,7 +666,6 @@
   function renderPermissionFormIntro() {
     if (!settingsData) {
       document.getElementById('permission-intro-text').textContent = 'Meeting details are unavailable right now. Please contact scs@sitkawild.org for details before signing.';
-      document.getElementById('perm-media-label').innerHTML = `Do you give permission for our partner organizations to include your student's images in photos/videos from the event in their media releases? <span class="req">*</span>`;
       return;
     }
     const data = settingsData;
@@ -514,14 +673,6 @@
       `We are excited for your student to join us for the <strong>${esc(data.meeting_name)}</strong>, ` +
       `taking place <strong>${esc(data.meeting_dates)}</strong> in <strong>${esc(data.meeting_location)}</strong>. ` +
       `Travel dates are <strong>${esc(data.travel_dates)}</strong>. ${esc(data.logistics_text)}`;
-    document.getElementById('perm-media-label').innerHTML =
-      `Do you give permission for <strong>${esc(data.partner_orgs)}</strong> to include your student's images in photos/videos from the event in their media releases? <span class="req">*</span>`;
-  }
-
-  function renderAdultMediaConsent() {
-    const orgs = settingsData && settingsData.partner_orgs ? settingsData.partner_orgs : 'our partner organizations';
-    document.getElementById('adult-media-label').innerHTML =
-      `Do you give permission for <strong>${esc(orgs)}</strong> to include your images in photos/videos from the event in their media releases? <span class="req">*</span>`;
   }
 
   function esc(str) {
@@ -552,6 +703,7 @@
     if (n === 3 && appData && appData.student_type !== 'Adult Student') {
       document.getElementById('perm-student-name').textContent = v('legal-name') || '—';
     }
+    if (n === 4) prepareStep4();
     window.scrollTo({ top: 0, behavior: 'smooth' });
   }
 
@@ -569,6 +721,17 @@
       if (!v('ec-address')) { alert('Please enter an address.'); return false; }
       if (!v('ec-email')) { alert('Please enter an email address.'); return false; }
     }
+    if (n === 3) {
+      if (!v('coc-typed-name')) { alert('Please type your full name to sign the Code of Conduct.'); return false; }
+      if (!v('coc-date')) { alert('Please enter the date for the Code of Conduct.'); return false; }
+      if (!getSignatureData()) { alert('Please type your name in the signature field to sign the Code of Conduct.'); return false; }
+      if (appData && appData.student_type !== 'Adult Student') {
+        if (!document.querySelector('input[name="perm-attend"]:checked')) { alert('Please answer the parent/guardian attendance permission question.'); return false; }
+        if (!v('parent-sig-typed')) { alert('Please type the parent/guardian name to sign the permission form.'); return false; }
+        if (!v('parent-sig-date')) { alert('Please enter the date for the parent/guardian signature.'); return false; }
+      }
+    }
+    if (n === 4) return validateForms();
     return true;
   }
 
@@ -583,36 +746,167 @@
     return typed ? 'typed:' + typed : null;
   }
 
+  // ───────── UAS forms (step 4) ─────────
+  const RACE_GROUPS = [
+    ['American Indian or Alaska Native', [
+      ['alaska native-other','Alaska Native \u2013 Other'],['aleut/unangax','Aleut/Unangax'],['alutiiq/sugpiaq','Alutiiq/Sugpiaq'],
+      ['american indian','American Indian'],["cup'ik","Cup\u2019ik"],['dene/athabascan','Den\u00e9/Athabascan'],
+      ['dene/athabascan-ahtna','Den\u00e9/Athabascan \u2013 Ahtna'],['dene/athabascan-deg xinag','Den\u00e9/Athabascan \u2013 Deg Xinag'],
+      ["dene/athabascan-dena'ina",'Den\u00e9/Athabascan \u2013 Dena\u2019ina'],["dene/athabascan-gwich'in",'Den\u00e9/Athabascan \u2013 Gwich\u2019in'],
+      ['dene/athabascan-han','Den\u00e9/Athabascan \u2013 Han'],['dene/athabascan-holikachuk','Den\u00e9/Athabascan \u2013 Holikachuk'],
+      ['dene/athabascan-koyukon','Den\u00e9/Athabascan \u2013 Koyukon'],['dene/athabascan-lower tanana','Den\u00e9/Athabascan \u2013 Lower Tanana'],
+      ['dene/athabascan-tanacross','Den\u00e9/Athabascan \u2013 Tanacross'],['dene/athabascan-up kuskokwim','Den\u00e9/Athabascan \u2013 Up Kuskokwim'],
+      ['dene/athabascan-up tanana','Den\u00e9/Athabascan \u2013 Up Tanana'],['eyak','Eyak'],['first nations','First Nations'],['haida','Haida'],
+      ['indigenous-other','Indigenous \u2013 Other'],['inupiaq','Inupiaq'],['siberian yupik','Siberian Yupik'],['tlingit','Tlingit'],
+      ['tsimshian','Tsimshian'],["yup'ik",'Yup\u2019ik']]],
+    ['Asian', [['asian-other','Asian \u2013 Other'],['chinese','Chinese'],['indian (asian subcont)','Indian (Asian Subcontinent)'],['japanese','Japanese'],['vietnamese','Vietnamese']]],
+    ['Black or African American', [['black or african american','Black or African American']]],
+    ['Native Hawaiian or Other Pacific Islander', [['filipino','Filipino'],['guamanian','Guamanian'],['native hawaiian','Native Hawaiian'],
+      ['other indigenous (pacific island)','Other Indigenous (Pacific Island)'],['pacific islander - other','Pacific Islander \u2013 Other'],['samoan','Samoan']]],
+    ['White or Other', [['white','White'],['international indigenous','International Indigenous']]]
+  ];
+
+  function buildRaceGroups() {
+    const host = document.getElementById('race-groups');
+    host.innerHTML = RACE_GROUPS.map(([title, items]) =>
+      '<div class="race-group"><h4>' + esc(title) + '</h4><div class="race-grid">' +
+      items.map(([key, label]) => '<label><input type="checkbox" class="race-cb" value="' + esc(key) + '" /> ' + esc(label) + '</label>').join('') +
+      '</div></div>').join('');
+  }
+
+  function wireFormToggles() {
+    document.querySelectorAll('input[name="reg-res"]').forEach(r => r.addEventListener('change', () => {
+      const val = checked('reg-res');
+      document.getElementById('reg-res-ak-wrap').classList.toggle('visible', val === 'ak');
+      document.getElementById('reg-res-other-wrap').classList.toggle('visible', val === 'other');
+    }));
+    document.querySelectorAll('input[name="reg-cit"]').forEach(r => r.addEventListener('change', () => {
+      document.getElementById('reg-cit-wrap').classList.toggle('visible', checked('reg-cit') === 'non_us');
+    }));
+  }
+
+  function checked(name) {
+    const el = document.querySelector('input[name="' + name + '"]:checked');
+    return el ? el.value : '';
+  }
+
+  function calcAge(dobStr) {
+    const d = new Date(dobStr + 'T00:00:00');
+    const t = new Date();
+    let age = t.getFullYear() - d.getFullYear();
+    const m = t.getMonth() - d.getMonth();
+    if (m < 0 || (m === 0 && t.getDate() < d.getDate())) age--;
+    return age;
+  }
+  function isMinor() { return v('dob') ? calcAge(v('dob')) < 18 : false; }
+
+  function setIfEmpty(id, val) {
+    const el = document.getElementById(id);
+    if (el && !el.value && val) el.value = val;
+  }
+
+  function prepareStep4() {
+    const minor = isMinor();
+    document.getElementById('auth-wrap').style.display = minor ? 'block' : 'none';
+    document.getElementById('release-minor-wrap').style.display = minor ? 'block' : 'none';
+    document.getElementById('release-adult-sig').style.display = minor ? 'none' : 'block';
+
+    const today = new Date(); today.setMinutes(today.getMinutes() - today.getTimezoneOffset());
+    const todayStr = today.toISOString().slice(0, 10);
+    const parts = v('legal-name').split(/\s+/).filter(Boolean);
+    if (parts.length) {
+      setIfEmpty('reg-first', parts[0]);
+      if (parts.length > 1) setIfEmpty('reg-last', parts[parts.length - 1]);
+      if (parts.length > 2) setIfEmpty('reg-mi', parts[1].charAt(0).toUpperCase());
+    }
+    setIfEmpty('reg-email', appData && appData.email);
+    setIfEmpty('reg-state', 'AK');
+    if (appData && appData.high_school) setIfEmpty('reg-hs-name', appData.high_school);
+    ['reg-sig-date', 'rel-date', 'auth-stu-date', 'auth-par-date'].forEach(id => setIfEmpty(id, todayStr));
+    setIfEmpty('rel-name', v('legal-name'));
+    setIfEmpty('rel-email', v('reg-email') || (appData && appData.email));
+    setIfEmpty('rel-phone', v('reg-phone-day'));
+    document.getElementById('auth-student-name').textContent = v('legal-name') || '\u2014';
+    document.getElementById('auth-uaid').textContent = v('reg-uaid') || '\u2014';
+  }
+
+  function validateForms() {
+    const minor = isMinor();
+    const need = (id, msg) => { if (!v(id)) { alert(msg); return false; } return true; };
+    if (!need('reg-last', 'Registration: please enter your last name.')) return false;
+    if (!need('reg-first', 'Registration: please enter your first name.')) return false;
+    if (/^\d{3}[- ]?\d{2}[- ]?\d{4}$/.test(v('reg-uaid'))) { alert('That looks like a Social Security number. For your safety, please do not enter it here. Leave UA ID blank if you do not have one.'); return false; }
+    if (!need('reg-email', 'Registration: please enter your email.')) return false;
+    if (!need('reg-phone-day', 'Registration: please enter a daytime phone number.')) return false;
+    if (!v('reg-degree')) { alert('Registration: please choose degree seeking or non-degree seeking.'); return false; }
+    if (!need('reg-address', 'Registration: please enter your mailing address.')) return false;
+    if (!need('reg-city', 'Registration: please enter your city.')) return false;
+    if (!need('reg-state', 'Registration: please enter your state.')) return false;
+    if (!need('reg-zip', 'Registration: please enter your ZIP code.')) return false;
+    if (!checked('reg-res')) { alert('Registration: please select your residency.'); return false; }
+    if (checked('reg-res') === 'other' && !v('reg-res-other')) { alert('Registration: please enter your state of residence.'); return false; }
+    if (!checked('reg-cit')) { alert('Registration: please select your citizenship.'); return false; }
+    if (!need('reg-sig', 'Registration: please type your name to sign.')) return false;
+    if (!need('reg-sig-date', 'Registration: please enter the signature date.')) return false;
+
+    if (!need('rel-name', 'Photo release: please enter your name.')) return false;
+    if (!need('rel-date', 'Photo release: please enter the date.')) return false;
+    if (minor) {
+      if (!need('rel-par-name', 'Photo release: please enter the parent/guardian name.')) return false;
+      if (!need('rel-par-sig', 'Photo release: the parent/guardian must type their name to sign.')) return false;
+    } else if (!need('rel-sig', 'Photo release: please type your name to sign.')) return false;
+
+    if (minor) {
+      if (!need('auth-stu-sig', 'Parent/guardian authorization: the student must type their name to sign.')) return false;
+      if (!need('auth-stu-date', 'Parent/guardian authorization: please enter the student signature date.')) return false;
+      if (!need('auth-par-name', 'Parent/guardian authorization: please enter the parent/guardian name.')) return false;
+      if (!need('auth-par-sig', 'Parent/guardian authorization: the parent/guardian must type their name to sign.')) return false;
+      if (!need('auth-par-date', 'Parent/guardian authorization: please enter the parent/guardian signature date.')) return false;
+    }
+    return true;
+  }
+
+  function collectForms() {
+    const minor = isMinor();
+    const registration = {
+      course: { ref: '36180', subject: 'BIOL', number: 'S194', section: 'TC1', title: 'Practicum', credits: '2', campus: 'Sitka', term: 'Spring', year: '2027' },
+      last_name: v('reg-last'), first_name: v('reg-first'), middle_initial: v('reg-mi'),
+      ua_id: v('reg-uaid'), previous_names: v('reg-prev'),
+      email: v('reg-email'), phone_day: v('reg-phone-day'), phone_eve: v('reg-phone-eve'),
+      degree: v('reg-degree'),
+      address: v('reg-address'), city: v('reg-city'), state: v('reg-state'), zip: v('reg-zip'),
+      residency: checked('reg-res'), ak_resident_since: v('reg-res-date'), other_state: v('reg-res-other'),
+      citizenship: checked('reg-cit'), visa_type: v('reg-visa'), nation_birth: v('reg-nation-birth'), nation_citizenship: v('reg-nation-cit'),
+      hs_type: checked('reg-hs'), hs_name: v('reg-hs-name'), hs_state: v('reg-hs-state'), graduation_date: v('reg-grad'),
+      veteran: checked('reg-vet'), ethnicity: checked('reg-eth'),
+      race: Array.from(document.querySelectorAll('input.race-cb:checked')).map(c => c.value),
+      signature: v('reg-sig'), signed_date: v('reg-sig-date')
+    };
+    const release = {
+      minor: minor, date: v('rel-date'), name: v('rel-name'), email: v('rel-email'), phone: v('rel-phone') || v('reg-phone-day'),
+      signature: minor ? '' : v('rel-sig'),
+      parent_name: minor ? v('rel-par-name') : '', parent_signature: minor ? v('rel-par-sig') : '',
+      parent_email: minor ? v('rel-par-email') : '', parent_phone: minor ? v('rel-par-phone') : ''
+    };
+    const authorization = minor ? {
+      student_name: v('legal-name'), ua_id: v('reg-uaid'),
+      student_signature: v('auth-stu-sig'), student_date: v('auth-stu-date'),
+      parent_name: v('auth-par-name'), parent_signature: v('auth-par-sig'), parent_date: v('auth-par-date')
+    } : null;
+    return { registration, release, authorization };
+  }
+
   async function submitOnboarding() {
-    if (!v('coc-typed-name')) { alert('Please type your full name to sign the Code of Conduct.'); return; }
-    if (!v('coc-date')) { alert('Please enter the date for the Code of Conduct.'); return; }
-    const sig = getSignatureData();
-    if (!sig) { alert('Please type your name in the signature field to sign the Code of Conduct.'); return; }
+    if (!validateStep(3)) { goToStep(3); return; }
+    if (!validateForms()) return;
 
     const isHighSchool = appData && appData.student_type !== 'Adult Student';
-    let permAttend = null, permMedia = null, parentSigName = null;
-    if (isHighSchool) {
-      permAttend = document.querySelector('input[name="perm-attend"]:checked');
-      permMedia = document.querySelector('input[name="perm-media"]:checked');
-      parentSigName = v('parent-sig-typed');
-      if (!permAttend) { alert('Please answer the parent/guardian attendance permission question.'); return; }
-      if (!permMedia) { alert('Please answer the media release permission question.'); return; }
-      if (!parentSigName) { alert('Please type the parent/guardian name to sign the permission form.'); return; }
-      if (!v('parent-sig-date')) { alert('Please enter the date for the parent/guardian signature.'); return; }
-    }
-
-    let adultMedia = null, adultMediaSigName = null;
-    if (!isHighSchool) {
-      adultMedia = document.querySelector('input[name="adult-media"]:checked');
-      adultMediaSigName = v('adult-media-sig-typed');
-      if (!adultMedia) { alert('Please answer the media release permission question.'); return; }
-      if (!adultMediaSigName) { alert('Please type your name to sign the media release consent.'); return; }
-      if (!v('adult-media-sig-date')) { alert('Please enter the date for the media release signature.'); return; }
-    }
+    const sig = getSignatureData();
+    const forms = collectForms();
 
     const btn = document.getElementById('submit-btn');
     btn.disabled = true;
-    btn.textContent = '…Submitting';
+    btn.textContent = '\u2026Submitting';
 
     const payload = {
       onboarding_complete: true,
@@ -628,18 +922,17 @@
       ec_email: v('ec-email'),
       coc_signed_name: v('coc-typed-name'),
       coc_signed_date: v('coc-date'),
-      coc_signature: sig
+      coc_signature: sig,
+      uas_registration: forms.registration,
+      photo_release: forms.release,
+      parent_authorization: forms.authorization
     };
 
     if (isHighSchool) {
+      const permAttend = document.querySelector('input[name="perm-attend"]:checked');
       payload.parent_permission_attend = permAttend.value;
-      payload.parent_permission_media = permMedia.value;
-      payload.parent_guardian_name = parentSigName;
+      payload.parent_guardian_name = v('parent-sig-typed');
       payload.parent_guardian_date = v('parent-sig-date');
-    } else {
-      payload.adult_media_permission = adultMedia.value;
-      payload.adult_media_signature = adultMediaSigName;
-      payload.adult_media_signed_date = v('adult-media-sig-date');
     }
 
     const { error } = await sb.from('applications').update(payload).eq('id', appId);
